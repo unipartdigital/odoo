@@ -526,6 +526,9 @@ class IrHttp(models.AbstractModel):
         # void werkzeug cached_property. TODO: find a proper way to do this
         for key in ('path', 'full_path', 'url', 'base_url'):
             request.httprequest.__dict__.pop(key, None)
+        if not hasattr(request.httprequest, 'path'):
+            # werkzeug >= 2.0 sets `path` in __init__ rather than lazily
+            request.httprequest.path = '/' + path.lstrip('/')
 
         return cls._dispatch()
 
